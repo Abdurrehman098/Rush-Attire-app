@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "738569619258",
+    "project_id": "rushattireapp",
+    "storage_bucket": "rushattireapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:738569619258:android:c24ca79e9062b7af0cf203",
+        "android_client_info": {
+          "package_name": "com.example.rush_attire_ecomerce"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "738569619258-h9asbmg6139bs6bas3bvalauoabn7vi8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBsSaLCcIn595xOVIVE9nFmvm6-pXhprXk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "738569619258-h9asbmg6139bs6bas3bvalauoabn7vi8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
