@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../providers/checkout_provider.dart';
+import '../../../../providers/cart_provider.dart';
 import '../../../core/constants/app_colors.dart';
 
 class ShippingPaymentScreen extends StatelessWidget {
   const ShippingPaymentScreen({super.key});
 
-  // Common TextFormField
   Widget _field({
     required String hint,
     required TextEditingController controller,
@@ -17,10 +17,7 @@ class ShippingPaymentScreen extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(
-        fontSize: 12,
-        color: Colors.black87,
-      ),
+      style: const TextStyle(fontSize: 12, color: Colors.black87),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(
@@ -55,7 +52,6 @@ class ShippingPaymentScreen extends StatelessWidget {
     );
   }
 
-  // Section Heading
   Widget _heading(String title) {
     return Text(
       title,
@@ -67,31 +63,21 @@ class ShippingPaymentScreen extends StatelessWidget {
     );
   }
 
-  // Contact and Address Summary
-  Widget _addressSummary(
-      String contact,
-      String address,
-      ) {
+  Widget _addressSummary(String contact, String address) {
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: 13,
         vertical: 12,
       ),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: Colors.grey.shade300,
-        ),
+        border: Border.all(color: Colors.grey.shade300),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.phone,
-                size: 12,
-                color: Colors.black,
-              ),
+              const Icon(Icons.phone, size: 12, color: Colors.black),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -104,16 +90,9 @@ class ShippingPaymentScreen extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 10),
-
-          Divider(
-            color: Colors.grey.shade300,
-            height: 1,
-          ),
-
+          Divider(color: Colors.grey.shade300, height: 1),
           const SizedBox(height: 10),
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -140,7 +119,6 @@ class ShippingPaymentScreen extends StatelessWidget {
     );
   }
 
-  // Shipping Method
   Widget _shippingMethod() {
     return Container(
       height: 48,
@@ -172,7 +150,6 @@ class ShippingPaymentScreen extends StatelessWidget {
     );
   }
 
-  // Payment Option
   Widget _paymentOption(
       CheckoutProvider provider,
       String method,
@@ -181,9 +158,7 @@ class ShippingPaymentScreen extends StatelessWidget {
     final isSelected = provider.selectedPaymentMethod == method;
 
     return GestureDetector(
-      onTap: () {
-        provider.selectPayment(method);
-      },
+      onTap: () => provider.selectPayment(method),
       child: Container(
         height: 48,
         padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -191,10 +166,7 @@ class ShippingPaymentScreen extends StatelessWidget {
           color: fieldColor,
           borderRadius: BorderRadius.circular(11),
           border: isSelected
-              ? Border.all(
-            color: primaryColor,
-            width: 1,
-          )
+              ? Border.all(color: primaryColor, width: 1)
               : null,
         ),
         child: Row(
@@ -206,9 +178,7 @@ class ShippingPaymentScreen extends StatelessWidget {
               size: 17,
               color: isSelected ? primaryColor : Colors.grey,
             ),
-
             const SizedBox(width: 10),
-
             Expanded(
               child: Text(
                 method,
@@ -219,7 +189,6 @@ class ShippingPaymentScreen extends StatelessWidget {
                 ),
               ),
             ),
-
             Text(
               method,
               style: TextStyle(
@@ -234,7 +203,6 @@ class ShippingPaymentScreen extends StatelessWidget {
     );
   }
 
-  // Place Order
   Future<void> _placeOrder(
       BuildContext context,
       CheckoutProvider provider,
@@ -245,14 +213,16 @@ class ShippingPaymentScreen extends StatelessWidget {
 
     if (phoneError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(phoneError),
-        ),
+        SnackBar(content: Text(phoneError)),
       );
       return;
     }
 
-    final success = await provider.placeOrder();
+    final cartProvider = context.read<CartProvider>();
+
+    final success = await provider.placeOrder(
+      cartProvider: cartProvider,
+    );
 
     if (!context.mounted) return;
 
@@ -294,7 +264,6 @@ class ShippingPaymentScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: Colors.white,
-
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -316,72 +285,45 @@ class ShippingPaymentScreen extends StatelessWidget {
           ),
         ),
       ),
-
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(15, 8, 15, 25),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Contact and Address
             _addressSummary(
               provider.contactController.text,
               address,
             ),
-
             const SizedBox(height: 22),
-
-            // Shipping Method
             _heading('Shipping Method'),
-
             const SizedBox(height: 11),
-
             _shippingMethod(),
-
             const SizedBox(height: 22),
-
-            // Payment
             _heading('Payment'),
-
             const SizedBox(height: 5),
-
             const Text(
               'All transactions are secured and encrypted.',
-              style: TextStyle(
-                fontSize: 9,
-                color: Colors.grey,
-              ),
+              style: TextStyle(fontSize: 9, color: Colors.grey),
             ),
-
             const SizedBox(height: 12),
-
-            // EasyPaisa
             _paymentOption(
               provider,
               'EasyPaisa',
               const Color(0xFF00A859),
             ),
-
             const SizedBox(height: 8),
-
-            // JazzCash
             _paymentOption(
               provider,
               'JazzCash',
               const Color(0xFFE31837),
             ),
-
             const SizedBox(height: 8),
-
-            // SadaPay
             _paymentOption(
               provider,
               'SadaPay',
               Colors.black,
             ),
-
             const SizedBox(height: 18),
-
-            // Phone Number
             const Text(
               'Payment account phone number',
               style: TextStyle(
@@ -389,18 +331,13 @@ class ShippingPaymentScreen extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
-
             const SizedBox(height: 9),
-
             _field(
               hint: '03xx-xxxxxxx',
               controller: provider.paymentPhoneController,
               keyboardType: TextInputType.phone,
             ),
-
             const SizedBox(height: 12),
-
-            // Billing Address
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
@@ -419,10 +356,7 @@ class ShippingPaymentScreen extends StatelessWidget {
                 ),
               ),
             ),
-
             const SizedBox(height: 25),
-
-            // Pay Now Button
             SizedBox(
               width: double.infinity,
               height: 56,
@@ -450,7 +384,10 @@ class ShippingPaymentScreen extends StatelessWidget {
                 )
                     : const Text(
                   'Pay now',
-                  style: TextStyle(fontSize: 14 , fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
             ),

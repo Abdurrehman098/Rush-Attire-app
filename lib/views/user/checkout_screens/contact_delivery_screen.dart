@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:countrify/countrify.dart';
@@ -11,14 +10,12 @@ class ContactDeliveryScreen extends StatefulWidget {
   const ContactDeliveryScreen({super.key});
 
   @override
-  State<ContactDeliveryScreen> createState() =>
-      _ContactDeliveryScreenState();
+  State<ContactDeliveryScreen> createState() => _ContactDeliveryScreenState();
 }
 
 class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  // Common TextFormField
   Widget _field({
     required String hint,
     required TextEditingController controller,
@@ -29,10 +26,7 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
       controller: controller,
       validator: validator,
       keyboardType: keyboardType,
-      style: const TextStyle(
-        fontSize: 12,
-        color: Colors.black87,
-      ),
+      style: const TextStyle(fontSize: 12, color: Colors.black87),
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: const TextStyle(
@@ -43,9 +37,7 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
         filled: true,
         fillColor: fieldColor,
         isDense: true,
-        constraints: const BoxConstraints(
-          minHeight: 56,
-        ),
+        constraints: const BoxConstraints(minHeight: 56),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 15,
           vertical: 17,
@@ -60,43 +52,27 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(
-            color: primaryColor,
-            width: 1,
-          ),
+          borderSide: const BorderSide(color: primaryColor, width: 1),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(
-            color: Colors.red,
-          ),
+          borderSide: const BorderSide(color: Colors.red),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(11),
-          borderSide: const BorderSide(
-            color: Colors.red,
-          ),
+          borderSide: const BorderSide(color: Colors.red),
         ),
-        errorStyle: const TextStyle(
-          fontSize: 10,
-        ),
+        errorStyle: const TextStyle(fontSize: 10),
       ),
     );
   }
 
-  // Express Checkout Button
-  Widget _paymentButton(
-      CheckoutProvider provider,
-      String title,
-      Color color,
-      ) {
+  Widget _paymentButton(CheckoutProvider provider, String title, Color color) {
     final isSelected = provider.selectedPaymentMethod == title;
 
     return Expanded(
       child: GestureDetector(
-        onTap: () {
-          provider.selectPayment(title);
-        },
+        onTap: () => provider.selectPayment(title),
         child: Container(
           height: 40,
           alignment: Alignment.center,
@@ -104,10 +80,7 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
             color: color,
             borderRadius: BorderRadius.circular(9),
             border: isSelected
-                ? Border.all(
-              color: primaryColor,
-              width: 2,
-            )
+                ? Border.all(color: primaryColor, width: 2)
                 : null,
           ),
           child: Text(
@@ -124,7 +97,6 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
     );
   }
 
-  // Express Checkout Section
   Widget _expressCheckout(CheckoutProvider provider) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -140,52 +112,29 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
         const SizedBox(height: 10),
         Row(
           children: [
-            _paymentButton(
-              provider,
-              'EasyPaisa',
-              const Color(0xFF00A859),
-            ),
+            _paymentButton(provider, 'EasyPaisa', const Color(0xFF00A859)),
             const SizedBox(width: 8),
-            _paymentButton(
-              provider,
-              'JazzCash',
-              const Color(0xFFE31837),
-            ),
+            _paymentButton(provider, 'JazzCash', const Color(0xFFE31837)),
             const SizedBox(width: 8),
-            _paymentButton(
-              provider,
-              'SadaPay',
-              Colors.black,
-            ),
+            _paymentButton(provider, 'SadaPay', Colors.black),
           ],
         ),
         const SizedBox(height: 14),
-        const Text(
-          'Or',
-          style: TextStyle(
-            fontSize: 11,
-            color: Colors.grey,
-          ),
-        ),
+        const Text('Or', style: TextStyle(fontSize: 11, color: Colors.grey)),
       ],
     );
   }
 
-  // Common Dropdown Style
   CountrifyFieldStyle _dropdownStyle(String hint) {
     return CountrifyFieldStyle.defaultStyle().copyWith(
       hintText: hint,
       fillColor: fieldColor,
       focusedFillColor: fieldColor,
       fieldBorderRadius: BorderRadius.circular(11),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 15,
-        vertical: 17,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 17),
     );
   }
 
-  // Country Dropdown Theme
   CountryPickerTheme get _countryTheme {
     return CountryPickerTheme.defaultTheme().copyWith(
       readOnlyHintTextStyle: const TextStyle(
@@ -196,13 +145,9 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
     );
   }
 
-  // Heading
   Widget _heading(String title) {
     return Padding(
-      padding: const EdgeInsets.only(
-        top: 19,
-        bottom: 12,
-      ),
+      padding: const EdgeInsets.only(top: 19, bottom: 12),
       child: Text(
         title,
         style: const TextStyle(
@@ -214,7 +159,6 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
     );
   }
 
-  // Country Dropdown
   Widget _countryField(CheckoutProvider provider) {
     return CountryDropdownField(
       showFlag: false,
@@ -223,13 +167,10 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
       pickerMode: CountryPickerMode.bottomSheet,
       style: _dropdownStyle('Country / Region'),
       theme: _countryTheme,
-      onChanged: (country) {
-        provider.selectCountry(country);
-      },
+      onChanged: provider.selectCountry,
     );
   }
 
-  // State Dropdown
   Widget _stateField(CheckoutProvider provider) {
     return StateDropdownField(
       countryIso2: provider.selectedCountryCode.isEmpty
@@ -246,7 +187,6 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
     );
   }
 
-  // City Dropdown
   Widget _cityField(CheckoutProvider provider) {
     return CityDropdownField(
       stateId: provider.selectedStateId,
@@ -262,18 +202,28 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
     );
   }
 
-  // Next Button
-  void _next(CheckoutProvider provider) {
-    final isFormValid =
-        _formKey.currentState?.validate() ?? false;
+  // Validate and save delivery information
+  Future<void> _next(CheckoutProvider provider) async {
+    final isFormValid = _formKey.currentState?.validate() ?? false;
 
     if (!isFormValid) return;
 
     if (!provider.validateDeliveryFields()) {
       ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please select Country, State and City.')),
+      );
+      return;
+    }
+
+    final saved = await provider.saveDeliveryInfo();
+
+    if (!mounted) return;
+
+    if (!saved) {
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Please select Country, State and City.',
+            'Unable to save delivery information. Please try again.',
           ),
         ),
       );
@@ -282,9 +232,7 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const ShippingPaymentScreen(),
-      ),
+      MaterialPageRoute(builder: (_) => const ShippingPaymentScreen()),
     );
   }
 
@@ -322,10 +270,8 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Express Checkout
               _expressCheckout(provider),
 
-              // Contact
               _heading('Contact'),
 
               _field(
@@ -335,7 +281,6 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
                 keyboardType: TextInputType.emailAddress,
               ),
 
-              // Delivery
               _heading('Delivery'),
 
               _countryField(provider),
@@ -372,37 +317,25 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
               ),
 
               const Padding(
-                padding: EdgeInsets.only(
-                  left: 5,
-                  top: 4,
-                ),
+                padding: EdgeInsets.only(left: 5, top: 4),
                 child: Text(
                   '+ Add apartment, suite, etc.',
-                  style: TextStyle(
-                    fontSize: 9,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 9, color: Colors.grey),
                 ),
               ),
 
               const SizedBox(height: 10),
 
-              // State and City
               Row(
                 children: [
-                  Expanded(
-                    child: _stateField(provider),
-                  ),
+                  Expanded(child: _stateField(provider)),
                   const SizedBox(width: 10),
-                  Expanded(
-                    child: _cityField(provider),
-                  ),
+                  Expanded(child: _cityField(provider)),
                 ],
               ),
 
               const SizedBox(height: 10),
 
-              // Zip Code
               _field(
                 hint: 'Zip code',
                 controller: provider.zipCodeController,
@@ -412,26 +345,38 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
 
               const SizedBox(height: 24),
 
-              // Next Button
               SizedBox(
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: () => _next(provider),
+                  onPressed: provider.isSavingAddress
+                      ? null
+                      : () => _next(provider),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: primaryColor,
                     foregroundColor: Colors.white,
+                    disabledBackgroundColor: Colors.grey,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(30),
                     ),
                   ),
-                  child: const Text(
-                    'Next',
-                    style: TextStyle(
-                      fontSize: 14,fontWeight: FontWeight.w500
-                    ),
-                  ),
+                  child: provider.isSavingAddress
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Next',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                 ),
               ),
 

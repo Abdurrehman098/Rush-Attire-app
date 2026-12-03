@@ -2,13 +2,16 @@
 import 'package:flutter/material.dart';
 import 'package:countrify/countrify.dart';
 
-import '../data/model/checkout_model.dart';
+import '../data/model/order_model.dart';
 import '../data/repositories/checkout_repository.dart';
+import '../data/services/order_service.dart';
+import 'cart_provider.dart';
 
 class CheckoutProvider extends ChangeNotifier {
   final CheckoutRepository repository;
+  final OrderService orderService;
 
-  CheckoutProvider(this.repository);
+  CheckoutProvider(this.repository, this.orderService);
 
   // Text controllers
   final contactController = TextEditingController();
@@ -39,9 +42,26 @@ class CheckoutProvider extends ChangeNotifier {
   ];
 
   bool sameBillingAddress = true;
-  bool isLoading = false;
 
-  // Country selection
+  bool isLoading = false;
+  bool isSavingAddress = false;
+  bool isLoadingAddress = false;
+
+  // Check delivery information
+  bool get hasDeliveryInfo {
+    return contactController.text.trim().isNotEmpty &&
+        firstNameController.text.trim().isNotEmpty &&
+        lastNameController.text.trim().isNotEmpty &&
+        addressController.text.trim().isNotEmpty &&
+        zipCodeController.text.trim().isNotEmpty &&
+        selectedCountry.isNotEmpty &&
+        selectedCountryCode.isNotEmpty &&
+        selectedState.isNotEmpty &&
+        selectedStateId != null &&
+        selectedCity.isNotEmpty;
+  }
+
+  // Select country
   void selectCountry(Country country) {
     selectedCountry = country.name;
     selectedCountryCode = country.alpha2Code;
@@ -53,29 +73,28 @@ class CheckoutProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // State selection
+  // Select state
   void selectState(CountryState state) {
     selectedState = state.name;
     selectedStateId = state.id;
-
     selectedCity = '';
 
     notifyListeners();
   }
 
-  // City selection
+  // Select city
   void selectCity(City city) {
     selectedCity = city.name;
     notifyListeners();
   }
 
-  // Payment selection
+  // Select payment method
   void selectPayment(String method) {
     selectedPaymentMethod = method;
     notifyListeners();
   }
 
-  // Billing address
+  // Change billing address
   void changeBillingAddress(bool value) {
     sameBillingAddress = value;
     notifyListeners();
@@ -90,18 +109,13 @@ class CheckoutProvider extends ChangeNotifier {
     final input = value.trim();
 
     if (input.contains('@')) {
-      final emailRegex = RegExp(
-        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-      );
+      final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
       if (!emailRegex.hasMatch(input)) {
         return 'Enter a valid email';
       }
     } else {
-      final phone = input.replaceAll(
-        RegExp(r'[\s\-+]'),
-        '',
-      );
+      final phone = input.replaceAll(RegExp(r'[\s\-+]'), '');
 
       if (!RegExp(r'^\d{10,15}$').hasMatch(phone)) {
         return 'Enter a valid phone number';
@@ -129,7 +143,7 @@ class CheckoutProvider extends ChangeNotifier {
     return null;
   }
 
-  // Zip validation
+  // Zip code validation
   String? validateZip(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Zip code is required';
@@ -148,10 +162,7 @@ class CheckoutProvider extends ChangeNotifier {
       return 'Phone number is required';
     }
 
-    final phone = value.replaceAll(
-      RegExp(r'[\s\-+]'),
-      '',
-    );
+    final phone = value.replaceAll(RegExp(r'[\s\-+]'), '');
 
     if (!RegExp(r'^\d{10,15}$').hasMatch(phone)) {
       return 'Enter a valid phone number';
@@ -160,7 +171,7 @@ class CheckoutProvider extends ChangeNotifier {
     return null;
   }
 
-  // Delivery dropdown validation
+  // Validate country, state and city
   bool validateDeliveryFields() {
     return selectedCountry.isNotEmpty &&
         selectedCountryCode.isNotEmpty &&
@@ -169,9 +180,88 @@ class CheckoutProvider extends ChangeNotifier {
         selectedCity.isNotEmpty;
   }
 
-  // Place order
-  Future<bool> placeOrder() async {
+  // Save delivery information
+  Future<bool> saveDeliveryInfo() async {
+    if (isSavingAddress) return false;
+
+    try {
+      isSavingAddress = true;
+      notifyListeners();
+
+      await repository.saveDeliveryInfo({
+        'contact': contactController.text.trim(),
+        'firstName': firstNameController.text.trim(),
+        'lastName': lastNameController.text.trim(),
+        'company': companyController.text.trim(),
+        'address': addressController.text.trim(),
+        'zipCode': zipCodeController.text.trim(),
+        'country': selectedCountry,
+        'countryCode': selectedCountryCode,
+        'state': selectedState,
+        'stateId': selectedStateId,
+        'city': selectedCity,
+      });
+
+      return true;
+    } catch (e) {
+      debugPrint('Save Delivery Error: $e');
+      return false;
+    } finally {
+      isSavingAddress = false;
+      notifyListeners();
+    }
+  }
+
+  // Load saved delivery information
+  Future<bool> loadSavedDeliveryInfo() async {
+    if (isLoadingAddress) return false;
+
+    try {
+      isLoadingAddress = true;
+      notifyListeners();
+
+      final data = await repository.getDeliveryInfo();
+
+      if (data == null) return false;
+
+      contactController.text = data['contact'] ?? '';
+      firstNameController.text = data['firstName'] ?? '';
+      lastNameController.text = data['lastName'] ?? '';
+      companyController.text = data['company'] ?? '';
+      addressController.text = data['address'] ?? '';
+      zipCodeController.text = data['zipCode'] ?? '';
+
+      selectedCountry = data['country'] ?? '';
+      selectedCountryCode = data['countryCode'] ?? '';
+      selectedState = data['state'] ?? '';
+      selectedCity = data['city'] ?? '';
+
+      final stateId = data['stateId'];
+      selectedStateId = stateId is num ? stateId.toInt() : null;
+
+      return hasDeliveryInfo;
+    } catch (e) {
+      debugPrint('Load Delivery Error: $e');
+      return false;
+    } finally {
+      isLoadingAddress = false;
+      notifyListeners();
+    }
+  }
+
+  // Place order with cart products
+  Future<bool> placeOrder({
+    required CartProvider cartProvider,
+  }) async {
     if (isLoading) return false;
+
+    if (cartProvider.items.isEmpty) {
+      return false;
+    }
+
+    if (!hasDeliveryInfo || !validateDeliveryFields()) {
+      return false;
+    }
 
     if (validatePaymentPhone(paymentPhoneController.text) != null) {
       return false;
@@ -181,29 +271,54 @@ class CheckoutProvider extends ChangeNotifier {
       isLoading = true;
       notifyListeners();
 
-      final order = CheckoutModel(
-        contact: contactController.text.trim(),
-        country: selectedCountry,
-        countryCode: selectedCountryCode,
-        state: selectedState,
-        city: selectedCity,
-        firstName: firstNameController.text.trim(),
-        lastName: lastNameController.text.trim(),
-        company: companyController.text.trim(),
-        address: addressController.text.trim(),
-        zipCode: zipCodeController.text.trim(),
-        shippingMethod: shippingMethod,
-        paymentMethod: selectedPaymentMethod,
-        paymentPhone: paymentPhoneController.text.trim(),
-        sameBillingAddress: sameBillingAddress,
-        createdAt: DateTime.now(),
+      // Convert cart items into order products
+      final orderProducts = cartProvider.items.map((item) {
+        return OrderProduct(
+          name: item.product.name,
+          imageUrl: item.product.imageUrl,
+          color: item.selectedColor,
+          size: item.selectedSize,
+          price: item.product.price,
+          quantity: item.quantity,
+        );
+      }).toList();
+
+      // Delivery and payment details
+      final deliveryDetails = {
+        'contact': contactController.text.trim(),
+        'firstName': firstNameController.text.trim(),
+        'lastName': lastNameController.text.trim(),
+        'company': companyController.text.trim(),
+        'address': addressController.text.trim(),
+        'zipCode': zipCodeController.text.trim(),
+        'country': selectedCountry,
+        'countryCode': selectedCountryCode,
+        'state': selectedState,
+        'city': selectedCity,
+        'shippingMethod': shippingMethod,
+        'paymentMethod': selectedPaymentMethod,
+        'paymentPhone': paymentPhoneController.text.trim(),
+        'sameBillingAddress': sameBillingAddress,
+      };
+
+      // Save order in Firestore
+      await orderService.createOrder(
+        products: orderProducts,
+        totalAmount: cartProvider.grandTotal,
+        deliveryDetails: deliveryDetails,
       );
 
-      await repository.placeOrder(order);
+      // Clear cart after successful order creation.
+      // If clearing fails, the order is still successfully placed.
+      try {
+        await cartProvider.clearCart();
+      } catch (cartError) {
+        debugPrint('Cart Clear Error: $cartError');
+      }
 
       return true;
     } catch (e) {
-      debugPrint('Order Error: $e');
+      debugPrint('Place Order Error: $e');
       return false;
     } finally {
       isLoading = false;
