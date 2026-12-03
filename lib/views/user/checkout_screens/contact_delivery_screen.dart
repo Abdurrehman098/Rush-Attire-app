@@ -415,7 +415,7 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
               // Next Button
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 56,
                 child: ElevatedButton(
                   onPressed: () => _next(provider),
                   style: ElevatedButton.styleFrom(
@@ -429,7 +429,7 @@ class _ContactDeliveryScreenState extends State<ContactDeliveryScreen> {
                   child: const Text(
                     'Next',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,fontWeight: FontWeight.w500
                     ),
                   ),
                 ),
