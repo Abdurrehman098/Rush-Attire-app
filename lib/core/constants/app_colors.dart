@@ -8,6 +8,6 @@ const Color primary1Color = Color(0xff87786B);
 const Color lightColor = Color(0xFFF0EEEC);
 const Color textColor = Color(0xFF222222);
 const Color fieldColor = Color(0xFFEFEDEC);
-
+const Color headerColor = Color(0xFF938071);
 
 

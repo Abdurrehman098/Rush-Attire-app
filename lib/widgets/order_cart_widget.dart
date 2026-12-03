@@ -21,13 +21,16 @@ class OrderCard extends StatelessWidget {
     this.onReview,
   });
 
+  // Custom Button
   Widget _smallButton({
     required String title,
     required VoidCallback onTap,
+    required double width,
     bool filled = false,
   }) {
     return SizedBox(
-      height: 24,
+      width: width,
+      height: 31,
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
@@ -37,14 +40,19 @@ class OrderCard extends StatelessWidget {
           foregroundColor:
           filled ? Colors.white : Colors.black87,
           elevation: 0,
-          padding: const EdgeInsets.symmetric(horizontal: 15),
+          padding: EdgeInsets.zero,
+          minimumSize: Size(width, 31),
+          maximumSize: Size(width, 31),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(34),
           ),
         ),
         child: Text(
           title,
-          style: const TextStyle(fontSize: 9),
+          style: const TextStyle(
+            fontSize: 9,
+            fontWeight: FontWeight.w400,
+          ),
         ),
       ),
     );
@@ -52,6 +60,16 @@ class OrderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentStatus = status.toLowerCase().trim();
+
+    final isPending = currentStatus == 'pending';
+
+    final isDelivered = currentStatus == 'delivered';
+
+    final isCancelled =
+        currentStatus == 'cancel' ||
+            currentStatus == 'cancelled';
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: Row(
@@ -59,10 +77,10 @@ class OrderCard extends StatelessWidget {
         children: [
           // Product Image
           ClipRRect(
-            borderRadius: BorderRadius.circular(17),
+            borderRadius: BorderRadius.circular(24),
             child: SizedBox(
-              width: 114,
-              height: 97,
+              width: 156,
+              height: 132,
               child: AppImage(
                 imageUrl: product.imageUrl,
                 fit: BoxFit.cover,
@@ -74,74 +92,93 @@ class OrderCard extends StatelessWidget {
 
           // Product Details
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  product.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    height: 1.3,
-                    color: Colors.black,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                Text(
-                  '${product.color}   -   ${product.size}',
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-
-                const SizedBox(height: 6),
-
-                Text(
-                  '\$${product.price.toStringAsFixed(2)}',
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                if (status == 'Pending')
-                  Row(
-                    children: [
-                      _smallButton(
-                        title: 'Cancel',
-                        onTap: onCancel ?? () {},
-                      ),
-                      const SizedBox(width: 7),
-                      _smallButton(
-                        title: 'Track',
-                        filled: true,
-                        onTap: onTrack ?? () {},
-                      ),
-                    ],
-                  ),
-
-                if (status == 'Delivered')
-                  _smallButton(
-                    title: 'Add review',
-                    filled: true,
-                    onTap: onReview ?? () {},
-                  ),
-
-                if (status == 'Cancel')
-                  const Text(
-                    'Order Cancelled',
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontSize: 10,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Product Name
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      height: 1.3,
+                      fontWeight: FontWeight.w400,
+                      color: Colors.black,
                     ),
                   ),
-              ],
+
+                  const SizedBox(height: 6),
+
+                  // Color and Size
+                  Text(
+                    '${product.color}   -   ${product.size}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ),
+
+                  const SizedBox(height: 6),
+
+                  // Price
+                  Text(
+                    '\$${product.price.toStringAsFixed(2)}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black,
+                    ),
+                  ),
+
+                  const SizedBox(height: 9),
+
+                  // Pending Buttons
+                  if (isPending)
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 5,
+                      children: [
+                        _smallButton(
+                          title: 'Cancel',
+                          width: 74,
+                          onTap: onCancel ?? () {},
+                        ),
+                        _smallButton(
+                          title: 'Track',
+                          width: 74,
+                          filled: true,
+                          onTap: onTrack ?? () {},
+                        ),
+                      ],
+                    ),
+
+                  // Delivered Review Button
+                  if (isDelivered)
+                    _smallButton(
+                      title: 'Add review',
+                      width: 102,
+                      filled: true,
+                      onTap: onReview ?? () {},
+                    ),
+
+                  // Cancelled Review Button
+                  if (isCancelled)
+                    _smallButton(
+                      title: 'Add review',
+                      width: 102,
+                      filled: true,
+                      onTap: onReview ?? () {},
+                    ),
+                ],
+              ),
             ),
           ),
         ],
