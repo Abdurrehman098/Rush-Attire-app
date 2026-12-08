@@ -6,11 +6,9 @@ import 'package:rush_attire_ecomerce/core/constants/text_style.dart';
 
 class ContactUsScreen extends StatefulWidget {
   const ContactUsScreen({super.key});
-
   @override
   State<ContactUsScreen> createState() => _ContactUsScreenState();
 }
-
 class _ContactUsScreenState extends State<ContactUsScreen> {
   final _formKey = GlobalKey<FormState>();
 
@@ -33,7 +31,6 @@ class _ContactUsScreenState extends State<ContactUsScreen> {
           .showSnackBar(SnackBar(content: Text('Please login first.')));
       return;
     }
-
     setState(() {
       isLoading = true;
     });

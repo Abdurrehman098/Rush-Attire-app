@@ -1,6 +1,6 @@
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import '../model/order_model.dart';
 import 'notification_services.dart';
 
@@ -15,10 +15,9 @@ class OrderService {
     NotificationService? notificationService,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
         _auth = auth ?? FirebaseAuth.instance,
-        _notificationService = notificationService ??
-            NotificationService(firestore: firestore);
+        _notificationService =
+            notificationService ?? NotificationService(firestore: firestore);
 
-  // Current user notification
   Future<void> _sendNotification({
     required String userId,
     required String title,
@@ -33,27 +32,28 @@ class OrderService {
         type: type,
       );
     } catch (e) {
-      // Notification failure should not undo a successful order action.
-      print('Notification Error: $e');
+      debugPrint('Notification Error: $e');
     }
   }
 
-  // Get current user's orders
-  Stream<List<OrderModel>> getOrders() {
-    final user = _auth.currentUser;
+  Stream<List<OrderModel>> getOrders([String? uid]) {
+    final userId = uid ?? _auth.currentUser?.uid;
 
-    if (user == null) {
+    if (userId == null || userId.isEmpty) {
       return Stream.value([]);
     }
 
+    debugPrint('Fetching Orders for User UID: $userId');
+
     return _firestore
         .collection('orders')
-        .where('userId', isEqualTo: user.uid)
+        .where('userId', isEqualTo: userId)
         .snapshots()
         .map((snapshot) {
-      final orders = snapshot.docs
-          .map((doc) => OrderModel.fromFirestore(doc))
-          .toList();
+      debugPrint('Orders Found: ${snapshot.docs.length}');
+
+      final orders =
+      snapshot.docs.map((doc) => OrderModel.fromFirestore(doc)).toList();
 
       orders.sort(
             (a, b) => b.createdAt.compareTo(a.createdAt),
@@ -63,7 +63,6 @@ class OrderService {
     });
   }
 
-  // Create new order
   Future<void> createOrder({
     required List<OrderProduct> products,
     required double totalAmount,
@@ -79,18 +78,16 @@ class OrderService {
       throw Exception('Your cart is empty.');
     }
 
-    // Save order in Firestore
     final orderRef = await _firestore.collection('orders').add({
+      ...deliveryDetails,
       'userId': user.uid,
       'status': 'Pending',
       'paymentStatus': 'Pending',
       'products': products.map((item) => item.toMap()).toList(),
       'totalAmount': totalAmount,
-      ...deliveryDetails,
       'createdAt': FieldValue.serverTimestamp(),
     });
 
-    // Send notification after successful order creation
     await _sendNotification(
       userId: user.uid,
       title: 'Order Placed Successfully',
@@ -100,7 +97,6 @@ class OrderService {
     );
   }
 
-  // Cancel only selected product
   Future<void> cancelProduct({
     required String orderId,
     required int productIndex,
@@ -113,7 +109,6 @@ class OrderService {
 
     final orderRef = _firestore.collection('orders').doc(orderId);
 
-    // Transaction returns the cancelled product name
     final productName = await _firestore.runTransaction<String>(
           (transaction) async {
         final document = await transaction.get(orderRef);
@@ -128,11 +123,10 @@ class OrderService {
           throw Exception('You cannot cancel this order.');
         }
 
-        final products = List<Map<String, dynamic>>.from(
-          (data['products'] as List? ?? []).map(
-                (item) => Map<String, dynamic>.from(item as Map),
-          ),
-        );
+        final rawProducts = data['products'] as List? ?? [];
+        final products = rawProducts
+            .map((item) => Map<String, dynamic>.from(item as Map))
+            .toList();
 
         if (productIndex < 0 || productIndex >= products.length) {
           throw Exception('Product not found.');
@@ -147,10 +141,8 @@ class OrderService {
           throw Exception('Only pending products can be cancelled.');
         }
 
-        // Change selected product status
         products[productIndex]['status'] = 'Cancel';
 
-        // Check if all products are cancelled
         final allCancelled = products.every(
               (product) => product['status'] == 'Cancel',
         );
@@ -164,7 +156,6 @@ class OrderService {
       },
     );
 
-    // Send notification after successful cancellation
     await _sendNotification(
       userId: user.uid,
       title: 'Product Cancelled',
@@ -173,11 +164,22 @@ class OrderService {
     );
   }
 
-  // Update order status (admin operation)
   Future<void> updateOrderStatus({
     required String orderId,
     required String status,
   }) async {
+    final user = _auth.currentUser;
+
+    if (user == null) {
+      throw Exception('Please login first.');
+    }
+
+    final tokenResult = await user.getIdTokenResult(true);
+
+    if (tokenResult.claims?['admin'] != true) {
+      throw Exception('Only admin can update order status.');
+    }
+
     final orderRef = _firestore.collection('orders').doc(orderId);
 
     await _firestore.runTransaction((transaction) async {
@@ -189,11 +191,10 @@ class OrderService {
 
       final data = document.data()!;
 
-      final products = List<Map<String, dynamic>>.from(
-        (data['products'] as List? ?? []).map(
-              (item) => Map<String, dynamic>.from(item as Map),
-        ),
-      );
+      final rawProducts = data['products'] as List? ?? [];
+      final products = rawProducts
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
 
       for (final product in products) {
         product['status'] = status;

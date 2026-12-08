@@ -21,8 +21,7 @@ class OrdersScreen extends StatelessWidget {
         text: title,
         style: TextStyle(
           fontSize: isSelected ? 16 : 14,
-          fontWeight:
-          isSelected ? FontWeight.w700 : FontWeight.w400,
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -38,11 +37,9 @@ class OrdersScreen extends StatelessWidget {
   }) {
     final isSelected = provider.selectedTab == index;
 
-    final selectedColor =
-    showBackButton ? primaryColor : Colors.white;
+    final selectedColor = showBackButton ? primaryColor : Colors.white;
 
-    final unselectedColor =
-    showBackButton ? Colors.grey : Colors.white70;
+    final unselectedColor = showBackButton ? Colors.grey : Colors.white70;
 
     return GestureDetector(
       onTap: () {
@@ -55,25 +52,17 @@ class OrdersScreen extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              color: isSelected
-                  ? selectedColor
-                  : unselectedColor,
+              color: isSelected ? selectedColor : unselectedColor,
               fontSize: isSelected ? 16 : 14,
-              fontWeight: isSelected
-                  ? FontWeight.w700
-                  : FontWeight.w400,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
             ),
           ),
-
           const SizedBox(height: 6),
-
           Container(
             width: _tabTextWidth(title, isSelected),
             height: 2,
             decoration: BoxDecoration(
-              color: isSelected
-                  ? selectedColor
-                  : Colors.transparent,
+              color: isSelected ? selectedColor : Colors.transparent,
               borderRadius: BorderRadius.circular(5),
             ),
           ),
@@ -89,19 +78,14 @@ class OrdersScreen extends StatelessWidget {
       ) {
     return Container(
       width: double.infinity,
-
       padding: EdgeInsets.fromLTRB(
         24,
         MediaQuery.paddingOf(context).top + 18,
         24,
         10,
       ),
-
       decoration: BoxDecoration(
-        color: showBackButton
-            ? Colors.white
-            : headerColor,
-
+        color: showBackButton ? Colors.white : headerColor,
         borderRadius: showBackButton
             ? BorderRadius.zero
             : const BorderRadius.only(
@@ -109,7 +93,6 @@ class OrdersScreen extends StatelessWidget {
           bottomRight: Radius.circular(22),
         ),
       ),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -137,25 +120,19 @@ class OrdersScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-
                 const SizedBox(width: 12),
               ],
-
               Text(
                 'Orders',
                 style: TextStyle(
-                  color: showBackButton
-                      ? primaryColor
-                      : Colors.white,
+                  color: showBackButton ? primaryColor : Colors.white,
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ],
           ),
-
           const SizedBox(height: 18),
-
           // Tabs
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -165,13 +142,11 @@ class OrdersScreen extends StatelessWidget {
                 index: 0,
                 provider: provider,
               ),
-
               _buildTab(
                 title: 'Delivered',
                 index: 1,
                 provider: provider,
               ),
-
               _buildTab(
                 title: 'Cancel',
                 index: 2,
@@ -179,7 +154,6 @@ class OrdersScreen extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 5),
         ],
       ),
@@ -208,7 +182,6 @@ class OrdersScreen extends StatelessWidget {
               },
               child: const Text('No'),
             ),
-
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, true);
@@ -246,31 +219,21 @@ class OrdersScreen extends StatelessWidget {
       builder: (context, provider, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle(
-            statusBarColor: showBackButton
-                ? Colors.white
-                : headerColor,
-
-            statusBarIconBrightness: showBackButton
-                ? Brightness.dark
-                : Brightness.light,
-
-            statusBarBrightness: showBackButton
-                ? Brightness.light
-                : Brightness.dark,
+            statusBarColor: showBackButton ? Colors.white : headerColor,
+            statusBarIconBrightness:
+            showBackButton ? Brightness.dark : Brightness.light,
+            statusBarBrightness:
+            showBackButton ? Brightness.light : Brightness.dark,
           ),
-
           child: Scaffold(
             backgroundColor: Colors.white,
-
             body: SafeArea(
               top: false,
               bottom: true,
-
               child: Column(
                 children: [
                   // Header
                   _buildHeader(context, provider),
-
                   // Orders List
                   Expanded(
                     child: _buildOrdersList(
@@ -326,7 +289,6 @@ class OrdersScreen extends StatelessWidget {
           OrderCard(
             product: product,
             status: product.status,
-
             // Cancel
             onCancel: () {
               _showCancelDialog(
@@ -336,7 +298,6 @@ class OrdersScreen extends StatelessWidget {
                 i,
               );
             },
-
             // Track
             onTrack: () {
               ScaffoldMessenger.of(context).showSnackBar(
@@ -347,7 +308,6 @@ class OrdersScreen extends StatelessWidget {
                 ),
               );
             },
-
             // Review
             onReview: () {
               ScaffoldMessenger.of(context).showSnackBar(

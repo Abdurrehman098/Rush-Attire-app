@@ -1,6 +1,6 @@
-
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../data/model/order_model.dart';
@@ -9,11 +9,8 @@ import '../data/services/order_service.dart';
 class OrderProvider extends ChangeNotifier {
   final OrderService service;
 
-  OrderProvider(this.service) {
-    getOrders();
-  }
-
   StreamSubscription<List<OrderModel>>? _subscription;
+  StreamSubscription<User?>? _authSubscription;
 
   List<OrderModel> orders = [];
 
@@ -21,6 +18,21 @@ class OrderProvider extends ChangeNotifier {
   String? error;
 
   int selectedTab = 0;
+
+  OrderProvider(this.service) {
+    _authSubscription =
+        FirebaseAuth.instance.authStateChanges().listen((User? user) {
+          if (user != null) {
+            getOrders(user.uid);
+          } else {
+            _subscription?.cancel();
+            orders = [];
+            isLoading = false;
+            error = null;
+            notifyListeners();
+          }
+        });
+  }
 
   String get selectedStatus {
     switch (selectedTab) {
@@ -43,14 +55,24 @@ class OrderProvider extends ChangeNotifier {
     }).toList();
   }
 
-  void getOrders() {
+  void getOrders([String? uid]) {
+    final targetUid = uid ?? FirebaseAuth.instance.currentUser?.uid;
+
+    if (targetUid == null) {
+      orders = [];
+      isLoading = false;
+      error = null;
+      notifyListeners();
+      return;
+    }
+
     isLoading = true;
     error = null;
     notifyListeners();
 
     _subscription?.cancel();
 
-    _subscription = service.getOrders().listen(
+    _subscription = service.getOrders(targetUid).listen(
           (data) {
         orders = data;
         isLoading = false;
@@ -58,6 +80,7 @@ class OrderProvider extends ChangeNotifier {
         notifyListeners();
       },
       onError: (e) {
+        debugPrint('Order Stream Error: $e');
         error = e.toString();
         isLoading = false;
         notifyListeners();
@@ -90,6 +113,7 @@ class OrderProvider extends ChangeNotifier {
   @override
   void dispose() {
     _subscription?.cancel();
+    _authSubscription?.cancel();
     super.dispose();
   }
 }
