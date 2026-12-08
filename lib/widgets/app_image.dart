@@ -11,26 +11,6 @@ class AppImage extends StatelessWidget {
     this.fit = BoxFit.cover,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    if (imageUrl.isEmpty) {
-      return _errorWidget();
-    }
-
-    return Image.asset(
-      imageUrl,
-      fit: fit,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (context, error, stackTrace) {
-        debugPrint('Asset Image Error: $error');
-        debugPrint('Asset Path: $imageUrl');
-
-        return _errorWidget();
-      },
-    );
-  }
-
   Widget _errorWidget() {
     return Container(
       color: Colors.grey.shade200,
@@ -41,6 +21,39 @@ class AppImage extends StatelessWidget {
           color: Colors.grey,
         ),
       ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (imageUrl.trim().isEmpty) {
+      return _errorWidget();
+    }
+
+    if (imageUrl.startsWith('http://') ||
+        imageUrl.startsWith('https://')) {
+      return Image.network(
+        imageUrl,
+        fit: fit,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          debugPrint('Network Image Error: $error');
+          return _errorWidget();
+        },
+      );
+    }
+
+    return Image.asset(
+      imageUrl,
+      fit: fit,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (context, error, stackTrace) {
+        debugPrint('Asset Image Error: $error');
+        debugPrint('Asset Path: $imageUrl');
+        return _errorWidget();
+      },
     );
   }
 }

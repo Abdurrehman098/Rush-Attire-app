@@ -3,51 +3,90 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 class FirebaseAuthServices {
-  final FirebaseAuth auth = FirebaseAuth.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  // Login
-  Future<UserCredential> login(String email, String password) async {
-    return await auth.signInWithEmailAndPassword(
-      email: email,
+  Future<UserCredential> login(
+      String email,
+      String password,
+      ) async {
+    return await _auth.signInWithEmailAndPassword(
+      email: email.trim(),
       password: password,
     );
   }
 
-  // Signup
-  Future<UserCredential> signUp(String email, String password) async {
-    return await auth.createUserWithEmailAndPassword(
-      email: email,
+  Future<UserCredential> signUp(
+      String email,
+      String password,
+      ) async {
+    return await _auth.createUserWithEmailAndPassword(
+      email: email.trim(),
       password: password,
     );
   }
 
-  // Google Sign In
   Future<UserCredential> continueWithGoogle() async {
-    String webClientId =
-        "738569619258-h9asbmg6139bs6bas3bvalauoabn7vi8.apps.googleusercontent.com";
+    const webClientId =
+        '738569619258-h9asbmg6139bs6bas3bvalauoabn7vi8.apps.googleusercontent.com';
 
-    GoogleSignIn signIn = GoogleSignIn.instance;
+    final googleSignIn = GoogleSignIn.instance;
 
-    await signIn.initialize(serverClientId: webClientId);
+    await googleSignIn.initialize(
+      serverClientId: webClientId,
+    );
 
-    GoogleSignInAccount account = await signIn.authenticate();
+    final account = await googleSignIn.authenticate();
 
-    GoogleSignInAuthentication googleAuth = account.authentication;
+    final googleAuth = account.authentication;
 
     final credential = GoogleAuthProvider.credential(
       idToken: googleAuth.idToken,
     );
 
-    return await auth.signInWithCredential(credential);
+    return await _auth.signInWithCredential(credential);
   }
 
-  // Forget Password
   Future<void> forgetPassword(String email) async {
-    await auth.sendPasswordResetEmail(email: email.trim());
+    await _auth.sendPasswordResetEmail(
+      email: email.trim(),
+    );
   }
 
-  // Logout
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _auth.currentUser;
+
+    if (user == null || user.email == null) {
+      throw FirebaseAuthException(
+        code: 'user-not-found',
+        message: 'Please login again.',
+      );
+    }
+
+    final hasPasswordProvider = user.providerData.any(
+          (provider) => provider.providerId == 'password',
+    );
+
+    if (!hasPasswordProvider) {
+      throw FirebaseAuthException(
+        code: 'provider-not-supported',
+        message: 'Your account does not use email/password login.',
+      );
+    }
+
+    final credential = EmailAuthProvider.credential(
+      email: user.email!,
+      password: currentPassword,
+    );
+
+    await user.reauthenticateWithCredential(credential);
+
+    await user.updatePassword(newPassword);
+  }
+
   Future<void> logout() async {
-    await auth.signOut();
+    await _auth.signOut();
   }
 }

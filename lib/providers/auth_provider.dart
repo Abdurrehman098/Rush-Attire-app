@@ -1,8 +1,10 @@
 
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+
 import 'package:rush_attire_ecomerce/views/auth/login_screen.dart';
 import 'package:rush_attire_ecomerce/views/user/root_screen/root_screen.dart';
+
 import '../data/repositories/auth_repository.dart';
 import '../main.dart';
 import '../widgets/show_msg.dart';
@@ -12,15 +14,20 @@ class MyAuthProvider extends ChangeNotifier {
 
   MyAuthProvider(this.repository);
 
-  // Text Controllers
-  final TextEditingController nameController = TextEditingController();
-  final TextEditingController emailController = TextEditingController();
-  final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController nameController =
+  TextEditingController();
+
+  final TextEditingController emailController =
+  TextEditingController();
+
+  final TextEditingController passwordController =
+  TextEditingController();
+
+  final TextEditingController confirmPasswordController =
+  TextEditingController();
 
   bool isLoading = false;
   bool googleSignInLoading = false;
-
   bool isPasswordVisibility = false;
 
   final globalKey = GlobalKey<FormState>();
@@ -30,51 +37,65 @@ class MyAuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Email Validation
   String? emailValidator(String? value) {
-    if (value == null || value.isEmpty) {
-      return "enter the email";
-    } else {
-      return null;
+    if (value == null || value.trim().isEmpty) {
+      return 'Enter the email';
     }
+
+    if (!RegExp(
+      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+    ).hasMatch(value.trim())) {
+      return 'Enter a valid email';
+    }
+
+    return null;
   }
 
-  // Password Validation
   String? passwordValidator(String? value) {
     if (value == null || value.isEmpty) {
-      return "enter your password";
-    } else if (value.length < 8) {
-      return 'your password must be at least 8 character';
-    } else {
-      return null;
+      return 'Enter your password';
     }
+
+    if (value.length < 8) {
+      return 'Your password must be at least 8 characters';
+    }
+
+    return null;
   }
 
-  // User Name Validation
   String? userNameValidate(String? value) {
-    if (value == null || value.isEmpty) {
-      return "enter your user name";
-    } else if (value.length < 3) {
-      return "your name must be at least 3 character";
-    } else {
-      return null;
+    if (value == null || value.trim().isEmpty) {
+      return 'Enter your user name';
     }
+
+    if (value.trim().length < 3) {
+      return 'Your name must be at least 3 characters';
+    }
+
+    return null;
   }
 
-  // Google Sign In
   Future<void> continueWithGoogle() async {
+    if (googleSignInLoading) return;
+
     googleSignInLoading = true;
     notifyListeners();
 
     try {
       await repository.continueWithGoogle();
-      Navigator.pushAndRemoveUntil(
-        navigatorKey.currentContext!,
-        MaterialPageRoute(builder: (context) => RootScreen(),),
-            (value) => false,
-      );
 
-    } on FirebaseException catch (e) {
+      final context = navigatorKey.currentContext;
+
+      if (context != null) {
+        Navigator.pushAndRemoveUntil(
+          navigatorKey.currentContext!,
+          MaterialPageRoute(
+            builder: (context) => const RootScreen(),
+          ),
+              (value) => false,
+        );
+      }
+    } on FirebaseAuthException catch (e) {
       showMsg(e.message);
     } catch (e) {
       showMsg(e.toString());
@@ -84,19 +105,29 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
-  // Login
-  Future<void> login(String email, String password) async {
-    try {
-      isLoading = true;
-      notifyListeners();
+  Future<void> login(
+      String email,
+      String password,
+      ) async {
+    if (isLoading) return;
 
+    isLoading = true;
+    notifyListeners();
+
+    try {
       await repository.login(email, password);
 
-      Navigator.pushAndRemoveUntil(
-        navigatorKey.currentContext!,
-        MaterialPageRoute(builder: (context) => RootScreen(),),
-            (value) => false,
-      );
+      final context = navigatorKey.currentContext;
+
+      if (context != null) {
+        Navigator.pushAndRemoveUntil(
+          navigatorKey.currentContext!,
+          MaterialPageRoute(
+            builder: (context) => const RootScreen(),
+          ),
+              (value) => false,
+        );
+      }
     } on FirebaseAuthException catch (e) {
       showMsg(e.message);
     } catch (e) {
@@ -107,23 +138,34 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
-  // Signup
   Future<void> signUp(
       String name,
       String email,
       String password,
       ) async {
+    if (isLoading) return;
+
+    isLoading = true;
+    notifyListeners();
+
     try {
-      isLoading = true;
-      notifyListeners();
-
-      await repository.signUp(name, email, password);
-
-      Navigator.pushAndRemoveUntil(
-        navigatorKey.currentContext!,
-        MaterialPageRoute(builder: (context) => RootScreen(),),
-            (value) => false,
+      await repository.signUp(
+        name,
+        email,
+        password,
       );
+
+      final context = navigatorKey.currentContext;
+
+      if (context != null) {
+        Navigator.pushAndRemoveUntil(
+          navigatorKey.currentContext!,
+          MaterialPageRoute(
+            builder: (context) => const RootScreen(),
+          ),
+              (value) => false,
+        );
+      }
     } on FirebaseAuthException catch (e) {
       showMsg(e.message);
     } catch (e) {
@@ -134,16 +176,17 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
-  // Forget Password
   Future<void> forgetPassword(String email) async {
-    try {
-      isLoading = true;
-      notifyListeners();
+    if (isLoading) return;
 
+    isLoading = true;
+    notifyListeners();
+
+    try {
       await repository.forgetPassword(email);
 
       showMsg(
-        "Password reset email sent. Please check your inbox.",
+        'Password reset email sent. Please check your inbox.',
         false,
       );
     } on FirebaseAuthException catch (e) {
@@ -156,12 +199,67 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
-  // Logout
+  Future<String?> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    try {
+      await repository.changePassword(
+        currentPassword: currentPassword,
+        newPassword: newPassword,
+      );
+
+      return null;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'wrong-password':
+        case 'invalid-credential':
+          return 'Current password is incorrect.';
+
+        case 'weak-password':
+          return 'Please choose a stronger password.';
+
+        case 'requires-recent-login':
+          return 'Please login again and try.';
+
+        case 'too-many-requests':
+          return 'Too many attempts. Please try again later.';
+
+        case 'network-request-failed':
+          return 'Please check your internet connection.';
+
+        case 'user-disabled':
+          return 'Your account has been disabled.';
+
+        case 'user-not-found':
+          return 'Please login again.';
+
+        case 'provider-not-supported':
+          return 'Your account does not use email/password login.';
+
+        default:
+          return e.message ?? 'Unable to change password.';
+      }
+    } catch (e) {
+      return 'Something went wrong. Please try again.';
+    }
+  }
+
   Future<void> logout() async {
     try {
       await repository.logout();
 
-      Navigator.pushAndRemoveUntil(navigatorKey.currentContext!, MaterialPageRoute(builder: (context) => LoginScreen(),), (value)=>false);
+      final context = navigatorKey.currentContext;
+
+      if (context != null) {
+        Navigator.pushAndRemoveUntil(
+          navigatorKey.currentContext!,
+          MaterialPageRoute(
+            builder: (context) => const LoginScreen(),
+          ),
+              (value) => false,
+        );
+      }
     } on FirebaseAuthException catch (e) {
       showMsg(e.message);
     } catch (e) {
@@ -174,6 +272,7 @@ class MyAuthProvider extends ChangeNotifier {
     nameController.dispose();
     emailController.dispose();
     passwordController.dispose();
+    confirmPasswordController.dispose();
     super.dispose();
   }
 }

@@ -1,18 +1,42 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-
 import '../model/order_model.dart';
+import 'notification_services.dart';
 
 class OrderService {
   final FirebaseFirestore _firestore;
   final FirebaseAuth _auth;
+  final NotificationService _notificationService;
 
   OrderService({
     FirebaseFirestore? firestore,
     FirebaseAuth? auth,
+    NotificationService? notificationService,
   })  : _firestore = firestore ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+        _auth = auth ?? FirebaseAuth.instance,
+        _notificationService = notificationService ??
+            NotificationService(firestore: firestore);
+
+  // Current user notification
+  Future<void> _sendNotification({
+    required String userId,
+    required String title,
+    required String message,
+    required String type,
+  }) async {
+    try {
+      await _notificationService.addNotification(
+        userId: userId,
+        title: title,
+        message: message,
+        type: type,
+      );
+    } catch (e) {
+      // Notification failure should not undo a successful order action.
+      print('Notification Error: $e');
+    }
+  }
 
   // Get current user's orders
   Stream<List<OrderModel>> getOrders() {
@@ -55,7 +79,8 @@ class OrderService {
       throw Exception('Your cart is empty.');
     }
 
-    await _firestore.collection('orders').add({
+    // Save order in Firestore
+    final orderRef = await _firestore.collection('orders').add({
       'userId': user.uid,
       'status': 'Pending',
       'paymentStatus': 'Pending',
@@ -64,6 +89,15 @@ class OrderService {
       ...deliveryDetails,
       'createdAt': FieldValue.serverTimestamp(),
     });
+
+    // Send notification after successful order creation
+    await _sendNotification(
+      userId: user.uid,
+      title: 'Order Placed Successfully',
+      message:
+      'Your order has been placed successfully. Order ID: ${orderRef.id}',
+      type: 'order_placed',
+    );
   }
 
   // Cancel only selected product
@@ -79,51 +113,64 @@ class OrderService {
 
     final orderRef = _firestore.collection('orders').doc(orderId);
 
-    await _firestore.runTransaction((transaction) async {
-      final document = await transaction.get(orderRef);
+    // Transaction returns the cancelled product name
+    final productName = await _firestore.runTransaction<String>(
+          (transaction) async {
+        final document = await transaction.get(orderRef);
 
-      if (!document.exists) {
-        throw Exception('Order not found.');
-      }
+        if (!document.exists) {
+          throw Exception('Order not found.');
+        }
 
-      final data = document.data()!;
+        final data = document.data()!;
 
-      if (data['userId'] != user.uid) {
-        throw Exception('You cannot cancel this order.');
-      }
+        if (data['userId'] != user.uid) {
+          throw Exception('You cannot cancel this order.');
+        }
 
-      final products = List<Map<String, dynamic>>.from(
-        (data['products'] as List? ?? []).map(
-              (item) => Map<String, dynamic>.from(item as Map),
-        ),
-      );
+        final products = List<Map<String, dynamic>>.from(
+          (data['products'] as List? ?? []).map(
+                (item) => Map<String, dynamic>.from(item as Map),
+          ),
+        );
 
-      if (productIndex < 0 || productIndex >= products.length) {
-        throw Exception('Product not found.');
-      }
+        if (productIndex < 0 || productIndex >= products.length) {
+          throw Exception('Product not found.');
+        }
 
-      final selectedProduct = products[productIndex];
+        final selectedProduct = products[productIndex];
 
-      final productStatus =
-          selectedProduct['status'] ?? data['status'] ?? 'Pending';
+        final productStatus =
+            selectedProduct['status'] ?? data['status'] ?? 'Pending';
 
-      if (productStatus != 'Pending') {
-        throw Exception('Only pending products can be cancelled.');
-      }
+        if (productStatus != 'Pending') {
+          throw Exception('Only pending products can be cancelled.');
+        }
 
-      // Change only selected product status
-      products[productIndex]['status'] = 'Cancel';
+        // Change selected product status
+        products[productIndex]['status'] = 'Cancel';
 
-      // Check whether all products are cancelled
-      final allCancelled = products.every(
-            (product) => product['status'] == 'Cancel',
-      );
+        // Check if all products are cancelled
+        final allCancelled = products.every(
+              (product) => product['status'] == 'Cancel',
+        );
 
-      transaction.update(orderRef, {
-        'products': products,
-        'status': allCancelled ? 'Cancel' : 'Pending',
-      });
-    });
+        transaction.update(orderRef, {
+          'products': products,
+          'status': allCancelled ? 'Cancel' : 'Pending',
+        });
+
+        return selectedProduct['name']?.toString() ?? 'Product';
+      },
+    );
+
+    // Send notification after successful cancellation
+    await _sendNotification(
+      userId: user.uid,
+      title: 'Product Cancelled',
+      message: '$productName has been cancelled successfully.',
+      type: 'product_cancelled',
+    );
   }
 
   // Update order status (admin operation)

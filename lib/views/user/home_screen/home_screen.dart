@@ -114,6 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 ),
 
                                 child: TextField(
+                                  showCursor: false,
                                   onTap: () {
                                     Navigator.push(
                                       context,
@@ -231,7 +232,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 18, 16, 10),
 
                     child: _sectionHeading('Categories', 'See All', () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => CategoryScreen(),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => CategoryScreen(),
+                        ),
+                      );
                     }),
                   ),
                 ),
@@ -253,7 +259,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) =>SaleProductsScreen(),
+                          builder: (context) => SaleProductsScreen(),
                         ),
                       );
                     }),

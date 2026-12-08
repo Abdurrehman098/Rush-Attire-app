@@ -9,8 +9,10 @@ import 'package:rush_attire_ecomerce/providers/auth_provider.dart';
 import 'package:rush_attire_ecomerce/providers/cart_provider.dart';
 import 'package:rush_attire_ecomerce/providers/checkout_provider.dart';
 import 'package:rush_attire_ecomerce/providers/home_provider.dart';
+import 'package:rush_attire_ecomerce/providers/notification_provider.dart';
 import 'package:rush_attire_ecomerce/providers/order_provider.dart';
 import 'package:rush_attire_ecomerce/providers/root_provider.dart';
+import 'package:rush_attire_ecomerce/providers/wishlist_provider.dart';
 import 'package:rush_attire_ecomerce/views/user/splash_screen/splash_screen.dart';
 
 import 'data/repositories/cart_repository.dart';
@@ -52,6 +54,8 @@ class MyApp extends StatelessWidget {
           create: (_) => CheckoutProvider(CheckoutRepository(), OrderService()),
         ),
         ChangeNotifierProvider(create: (_) => OrderProvider(OrderService())),
+        ChangeNotifierProvider(create: (_) => WishlistProvider()),
+        ChangeNotifierProvider(create: (_) => NotificationProvider()),
       ],
       child: MaterialApp(
         scaffoldMessengerKey: scaffoldMessengerKey,

@@ -7,8 +7,14 @@ import '../../../core/constants/app_colors.dart';
 import '../../../widgets/order_cart_widget.dart';
 
 class OrdersScreen extends StatelessWidget {
-  const OrdersScreen({super.key});
+  final bool showBackButton;
 
+  const OrdersScreen({
+    super.key,
+    this.showBackButton = false,
+  });
+
+  // Tab Text Width
   double _tabTextWidth(String title, bool isSelected) {
     final textPainter = TextPainter(
       text: TextSpan(
@@ -24,12 +30,19 @@ class OrdersScreen extends StatelessWidget {
 
     return textPainter.width;
   }
+
   Widget _buildTab({
     required String title,
     required int index,
     required OrderProvider provider,
   }) {
     final isSelected = provider.selectedTab == index;
+
+    final selectedColor =
+    showBackButton ? primaryColor : Colors.white;
+
+    final unselectedColor =
+    showBackButton ? Colors.grey : Colors.white70;
 
     return GestureDetector(
       onTap: () {
@@ -42,19 +55,24 @@ class OrdersScreen extends StatelessWidget {
           Text(
             title,
             style: TextStyle(
-              color: Colors.white,
+              color: isSelected
+                  ? selectedColor
+                  : unselectedColor,
               fontSize: isSelected ? 16 : 14,
-              fontWeight:
-              isSelected ? FontWeight.w700 : FontWeight.w400,
+              fontWeight: isSelected
+                  ? FontWeight.w700
+                  : FontWeight.w400,
             ),
           ),
+
           const SizedBox(height: 6),
+
           Container(
             width: _tabTextWidth(title, isSelected),
             height: 2,
             decoration: BoxDecoration(
               color: isSelected
-                  ? Colors.white
+                  ? selectedColor
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(5),
             ),
@@ -63,6 +81,112 @@ class OrdersScreen extends StatelessWidget {
       ),
     );
   }
+
+  // Header
+  Widget _buildHeader(
+      BuildContext context,
+      OrderProvider provider,
+      ) {
+    return Container(
+      width: double.infinity,
+
+      padding: EdgeInsets.fromLTRB(
+        24,
+        MediaQuery.paddingOf(context).top + 18,
+        24,
+        10,
+      ),
+
+      decoration: BoxDecoration(
+        color: showBackButton
+            ? Colors.white
+            : headerColor,
+
+        borderRadius: showBackButton
+            ? BorderRadius.zero
+            : const BorderRadius.only(
+          bottomLeft: Radius.circular(22),
+          bottomRight: Radius.circular(22),
+        ),
+      ),
+
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Back Button and Orders Title
+          Row(
+            children: [
+              if (showBackButton) ...[
+                GestureDetector(
+                  onTap: () {
+                    Navigator.maybePop(context);
+                  },
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEFEDEC),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 17,
+                        color: primaryColor,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+              ],
+
+              Text(
+                'Orders',
+                style: TextStyle(
+                  color: showBackButton
+                      ? primaryColor
+                      : Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 18),
+
+          // Tabs
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _buildTab(
+                title: 'Pending',
+                index: 0,
+                provider: provider,
+              ),
+
+              _buildTab(
+                title: 'Delivered',
+                index: 1,
+                provider: provider,
+              ),
+
+              _buildTab(
+                title: 'Cancel',
+                index: 2,
+                provider: provider,
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 5),
+        ],
+      ),
+    );
+  }
+
+  // Cancel Confirmation Dialog
   Future<void> _showCancelDialog(
       BuildContext context,
       OrderProvider provider,
@@ -84,6 +208,7 @@ class OrdersScreen extends StatelessWidget {
               },
               child: const Text('No'),
             ),
+
             TextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, true);
@@ -117,84 +242,41 @@ class OrdersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
-
     return Consumer<OrderProvider>(
       builder: (context, provider, child) {
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: const SystemUiOverlayStyle(
-            statusBarColor: headerColor,
-            statusBarIconBrightness: Brightness.light,
+          value: SystemUiOverlayStyle(
+            statusBarColor: showBackButton
+                ? Colors.white
+                : headerColor,
+
+            statusBarIconBrightness: showBackButton
+                ? Brightness.dark
+                : Brightness.light,
+
+            statusBarBrightness: showBackButton
+                ? Brightness.light
+                : Brightness.dark,
           ),
+
           child: Scaffold(
             backgroundColor: Colors.white,
+
             body: SafeArea(
               top: false,
               bottom: true,
+
               child: Column(
                 children: [
                   // Header
-                  Container(
-                    width: double.infinity,
-                    height: topPadding + 110,
-                    padding: EdgeInsets.fromLTRB(
-                      24,
-                      topPadding + 20,
-                      24,
-                      0,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: headerColor,
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(22),
-                        bottomRight: Radius.circular(22),
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Orders',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-
-                        const Spacer(),
-
-                        // Tabs with space between
-                        Row(
-                          mainAxisAlignment:
-                          MainAxisAlignment.spaceBetween,
-                          children: [
-                            _buildTab(
-                              title: 'Pending',
-                              index: 0,
-                              provider: provider,
-                            ),
-                            _buildTab(
-                              title: 'Delivered',
-                              index: 1,
-                              provider: provider,
-                            ),
-                            _buildTab(
-                              title: 'Cancel',
-                              index: 2,
-                              provider: provider,
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 9),
-                      ],
-                    ),
-                  ),
+                  _buildHeader(context, provider),
 
                   // Orders List
                   Expanded(
-                    child: _buildOrdersList(context, provider),
+                    child: _buildOrdersList(
+                      context,
+                      provider,
+                    ),
                   ),
                 ],
               ),
@@ -245,6 +327,7 @@ class OrdersScreen extends StatelessWidget {
             product: product,
             status: product.status,
 
+            // Cancel
             onCancel: () {
               _showCancelDialog(
                 context,
@@ -254,6 +337,7 @@ class OrdersScreen extends StatelessWidget {
               );
             },
 
+            // Track
             onTrack: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -264,6 +348,7 @@ class OrdersScreen extends StatelessWidget {
               );
             },
 
+            // Review
             onReview: () {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -285,7 +370,12 @@ class OrdersScreen extends StatelessWidget {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(17, 18, 17, 20),
+      padding: const EdgeInsets.fromLTRB(
+        17,
+        8,
+        17,
+        20,
+      ),
       children: orderCards,
     );
   }

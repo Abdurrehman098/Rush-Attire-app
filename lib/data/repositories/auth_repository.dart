@@ -5,19 +5,22 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../model/user_model.dart';
 import '../services/firebase_auth_service.dart';
 
-
 class AuthRepository {
   final FirebaseAuthServices service;
-  final FirebaseFirestore db = FirebaseFirestore.instance;
+  final FirebaseFirestore db;
 
-  AuthRepository(this.service);
+  AuthRepository(
+      this.service, {
+        FirebaseFirestore? firestore,
+      }) : db = firestore ?? FirebaseFirestore.instance;
 
-  // Login
-  Future<UserCredential> login(String email, String password) async {
+  Future<UserCredential> login(
+      String email,
+      String password,
+      ) async {
     return await service.login(email, password);
   }
 
-  // Signup + Save User Data
   Future<UserCredential> signUp(
       String name,
       String email,
@@ -28,7 +31,7 @@ class AuthRepository {
     final user = result.user;
 
     if (user != null) {
-      UserModel userModel = UserModel(
+      final userModel = UserModel(
         uid: user.uid,
         name: name,
         email: email,
@@ -43,17 +46,45 @@ class AuthRepository {
     return result;
   }
 
-  // Google Sign In
   Future<UserCredential> continueWithGoogle() async {
-    return await service.continueWithGoogle();
+    final result = await service.continueWithGoogle();
+
+    final user = result.user;
+
+    if (user != null) {
+      final userRef = db.collection('users').doc(user.uid);
+      final userSnapshot = await userRef.get();
+
+      if (!userSnapshot.exists) {
+        final userModel = UserModel(
+          uid: user.uid,
+          name: user.displayName ?? '',
+          email: user.email ?? '',
+          imageUrl: user.photoURL,
+          createdAt: DateTime.now(),
+        );
+
+        await userRef.set(userModel.toMap());
+      }
+    }
+
+    return result;
   }
 
-  // Forget Password
   Future<void> forgetPassword(String email) async {
     await service.forgetPassword(email);
   }
 
-  // Logout
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    await service.changePassword(
+      currentPassword: currentPassword,
+      newPassword: newPassword,
+    );
+  }
+
   Future<void> logout() async {
     await service.logout();
   }
