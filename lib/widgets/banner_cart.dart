@@ -1,4 +1,6 @@
+
 import 'package:flutter/material.dart';
+import 'package:rush_attire_ecomerce/views/user/products_screens/products_screen.dart';
 import '../../data/model/banner_model.dart';
 import 'app_image.dart';
 
@@ -31,13 +33,10 @@ class BannerCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-
-          // Firebase Storage Image
           AppImage(
             imageUrl: banner.imageUrl,
           ),
 
-          // Dark Gradient Overlay
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -51,14 +50,11 @@ class BannerCard extends StatelessWidget {
             ),
           ),
 
-          // Banner Content
           Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-
-                // Special Offer
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 9,
@@ -80,7 +76,6 @@ class BannerCard extends StatelessWidget {
 
                 const Spacer(),
 
-                // Banner Title
                 Text(
                   banner.title,
                   maxLines: 2,
@@ -94,10 +89,9 @@ class BannerCard extends StatelessWidget {
 
                 const SizedBox(height: 4),
 
-                // Banner Subtitle
                 Text(
                   banner.subtitle,
-                  maxLines: 2,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     color: Colors.white,
@@ -107,11 +101,18 @@ class BannerCard extends StatelessWidget {
 
                 const Spacer(),
 
-                // Button
                 Align(
                   alignment: Alignment.bottomRight,
                   child: GestureDetector(
-                    onTap: onTap,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ProductsScreen(
+                            showBackButton: true,
+                          ),
+                        ),
+                      );
+                    },
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,

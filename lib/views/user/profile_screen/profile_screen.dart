@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:rush_attire_ecomerce/views/auth/change%20password%20screen/change_password_screens.dart';
 import 'package:rush_attire_ecomerce/views/user/About%20us%20screen/about_us_screen.dart';
 import 'package:rush_attire_ecomerce/views/user/FAQs%20Screen/faqs_screen.dart';
@@ -9,6 +12,7 @@ import 'package:rush_attire_ecomerce/views/user/setting%20screen/setting_screen.
 import 'package:rush_attire_ecomerce/views/user/whishlist_screen/wishlist_screen.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../providers/profile_provider.dart';
 import '../order_screen/orders_screen.dart';
 import 'edit_profile_screen.dart';
 
@@ -53,53 +57,101 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   const SizedBox(height: 26),
 
-                  Center(
-                    child: Container(
-                      height: 136,
-                      width: 136,
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: primaryColor, width: 2),
-                      ),
-                      child: const CircleAvatar(
-                        radius: 45,
-                        backgroundColor: Color(0xFFEFEDEC),
-                        child: Icon(
-                          Icons.person,
-                          size: 55,
-                          color: primaryColor,
-                        ),
-                      ),
-                    ),
-                  ),
+                  Consumer<ProfileProvider>(
+                    builder: (context, provider, child) {
+                      if (provider.isLoading && provider.profile == null) {
+                        return const SizedBox(
+                          height: 220,
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
 
-                  const SizedBox(height: 8),
-                  const Center(
-                    child: Text(
-                      'Ali.K',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
+                      if (provider.error != null && provider.profile == null) {
+                        return SizedBox(
+                          height: 220,
+                          child: Center(child: Text(provider.error!)),
+                        );
+                      }
 
-                  const SizedBox(height: 3),
+                      final profile = provider.profile;
 
-                  const Center(
-                    child: Text(
-                      'Alikhan890@gmail.com',
-                      style: TextStyle(fontSize: 12 , fontWeight: FontWeight.w500),
-                    ),
+                      if (profile == null) {
+                        return const SizedBox(
+                          height: 220,
+                          child: Center(child: Text('Profile not found')),
+                        );
+                      }
+
+                      return Column(
+                        children: [
+                          Center(
+                            child: Container(
+                              height: 136,
+                              width: 136,
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: primaryColor,
+                                  width: 2,
+                                ),
+                              ),
+                              child: CircleAvatar(
+                                radius: 45,
+                                backgroundColor: const Color(0xFFEFEDEC),
+                                backgroundImage:
+                                    profile.photoBase64 != null &&
+                                        profile.photoBase64!.isNotEmpty
+                                    ? MemoryImage(
+                                        base64Decode(profile.photoBase64!),
+                                      )
+                                    : null,
+                                child:
+                                    profile.photoBase64 == null ||
+                                        profile.photoBase64!.isEmpty
+                                    ? const Icon(
+                                        Icons.person,
+                                        size: 55,
+                                        color: primaryColor,
+                                      )
+                                    : null,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 8),
+
+                          Center(
+                            child: Text(
+                              profile.name,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 3),
+
+                          Center(
+                            child: Text(
+                              profile.email,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 18),
 
-                  const Divider(color:primary1Color, thickness: 1),
+                  const Divider(color: primary1Color, thickness: 1),
 
                   const SizedBox(height: 12),
-
 
                   const Text(
                     'Account Details',
@@ -112,7 +164,6 @@ class ProfileScreen extends StatelessWidget {
 
                   const SizedBox(height: 5),
 
-
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
@@ -124,7 +175,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'Edit Profile',
-                      style: TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -152,7 +207,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'My Wishlist',
-                      style: TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -160,7 +219,12 @@ class ProfileScreen extends StatelessWidget {
                       color: primaryColor,
                     ),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => WishlistScreen(),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => WishlistScreen(),
+                        ),
+                      );
                     },
                   ),
 
@@ -175,7 +239,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'My Cart',
-                      style: TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -183,11 +251,16 @@ class ProfileScreen extends StatelessWidget {
                       color: primaryColor,
                     ),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => CartScreen(showBackButton: true,),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              CartScreen(showBackButton: true),
+                        ),
+                      );
                     },
                   ),
 
-                  // Notification path add karna hai
                   ListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
@@ -199,7 +272,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'Notification',
-                      style: TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -207,10 +284,14 @@ class ProfileScreen extends StatelessWidget {
                       color: primaryColor,
                     ),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => NotificationScreen(),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => NotificationScreen(),
+                        ),
+                      );
                     },
                   ),
-
 
                   ListTile(
                     dense: true,
@@ -223,7 +304,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'Change Password',
-                      style: TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -231,12 +316,16 @@ class ProfileScreen extends StatelessWidget {
                       color: primaryColor,
                     ),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => ChangePasswordScreen(),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ChangePasswordScreen(),
+                        ),
+                      );
                     },
                   ),
 
                   const SizedBox(height: 12),
-
 
                   const Text(
                     'Order Details',
@@ -258,7 +347,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'My Orders',
-                      style: TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -269,16 +362,14 @@ class ProfileScreen extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (_) => const OrdersScreen(
-                            showBackButton: true,
-                          ),
+                          builder: (_) =>
+                              const OrdersScreen(showBackButton: true),
                         ),
                       );
                     },
                   ),
 
                   const SizedBox(height: 12),
-
 
                   const Text(
                     'Others',
@@ -300,7 +391,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'Setting',
-                      style: TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -308,8 +403,12 @@ class ProfileScreen extends StatelessWidget {
                       color: primaryColor,
                     ),
                     onTap: () {
-
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => SettingScreen(),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => SettingScreen(),
+                        ),
+                      );
                     },
                   ),
 
@@ -324,7 +423,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'About Us',
-                      style:TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -332,7 +435,12 @@ class ProfileScreen extends StatelessWidget {
                       color: primaryColor,
                     ),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => AboutUsScreen(),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => AboutUsScreen(),
+                        ),
+                      );
                     },
                   ),
 
@@ -345,14 +453,24 @@ class ProfileScreen extends StatelessWidget {
                       size: 17,
                       color: primaryColor,
                     ),
-                    title: const Text('FAQS', style: TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),),
+                    title: const Text(
+                      'FAQS',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                     trailing: const Icon(
                       Icons.chevron_right,
                       size: 18,
                       color: primaryColor,
                     ),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => FAQsScreen(),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) => FAQsScreen()),
+                      );
                     },
                   ),
 
@@ -367,7 +485,11 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     title: const Text(
                       'Contact Us',
-                      style:TextStyle(fontSize: 16 , color: primary1Color , fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: primary1Color,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     trailing: const Icon(
                       Icons.chevron_right,
@@ -375,7 +497,12 @@ class ProfileScreen extends StatelessWidget {
                       color: primaryColor,
                     ),
                     onTap: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (context) => ContactUsScreen(),));
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ContactUsScreen(),
+                        ),
+                      );
                     },
                   ),
 

@@ -8,7 +8,12 @@ import '../../../core/constants/app_colors.dart';
 import '../../../widgets/product_card.dart';
 
 class ProductsScreen extends StatefulWidget {
-  const ProductsScreen({super.key});
+  final bool showBackButton;
+
+  const ProductsScreen({
+    super.key,
+    this.showBackButton = false,
+  });
 
   @override
   State<ProductsScreen> createState() => _ProductsScreenState();
@@ -28,10 +33,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     super.dispose();
   }
 
-
-  // NORMALIZE CATEGORY
-
-
   String _normalize(String value) {
     return value
         .trim()
@@ -39,16 +40,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
         .replaceAll(RegExp(r'[^a-z0-9]'), '');
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Consumer<HomeProvider>(
       builder: (context, provider, child) {
-
-        // First apply all filter sheet filters.
         final filterProducts = provider.filteredProducts;
 
-        // Then apply ProductsScreen category selection.
         final categoryProducts = selectedCategory == 'All'
             ? filterProducts
             : filterProducts.where((product) {
@@ -56,7 +53,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
               _normalize(selectedCategory);
         }).toList();
 
-        // Finally apply search.
         final filteredProducts = categoryProducts.where((product) {
           final query = searchText.trim().toLowerCase();
 
@@ -67,54 +63,70 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
         return Scaffold(
           backgroundColor: Colors.white,
-
           body: Column(
             children: [
-
               Container(
                 width: double.infinity,
-
-                padding:EdgeInsets.fromLTRB(
-                  16,  MediaQuery.paddingOf(context).top + 18, 16, 14,
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  MediaQuery.paddingOf(context).top + 18,
+                  16,
+                  14,
                 ),
-
                 decoration: const BoxDecoration(
                   color: primaryColor,
                   borderRadius: BorderRadius.vertical(
                     bottom: Radius.circular(20),
                   ),
                 ),
-
                 child: Column(
                   children: [
-
                     Row(
-                      mainAxisAlignment:
-                      MainAxisAlignment.spaceBetween,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-
-                        const Text(
-                          'Products',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        Row(
+                          children: [
+                            if (widget.showBackButton) ...[
+                              Container(
+                                height: 44,
+                                width: 44,
+                                decoration: BoxDecoration(
+                                  color: fieldColor,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: IconButton(
+                                  padding: EdgeInsets.zero,
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  icon: const Icon(
+                                    Icons.arrow_back_ios_new,
+                                    color: primary1Color,
+                                    size: 20,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                            ],
+                            const Text(
+                              'Products',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
                         ),
-
                         Container(
                           height: 35,
                           width: 35,
-
                           decoration: BoxDecoration(
                             color: Colors.white24,
-                            borderRadius:
-                            BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(10),
                           ),
-
                           child: IconButton(
                             padding: EdgeInsets.zero,
-
                             onPressed: () {
                               setState(() {
                                 showSearch = !showSearch;
@@ -125,7 +137,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
                                 }
                               });
                             },
-
                             icon: showSearch
                                 ? const Icon(
                               Icons.close,
@@ -143,41 +154,33 @@ class _ProductsScreenState extends State<ProductsScreen> {
                       ],
                     ),
 
-                    // SEARCH FIELD
-
                     if (showSearch) ...[
                       const SizedBox(height: 12),
-
                       TextField(
                         controller: searchController,
-
                         onChanged: (value) {
                           setState(() {
                             searchText = value;
                           });
                         },
-
-                        style: const TextStyle(
-                          fontSize: 13,
-                        ),
-
+                        style: const TextStyle(fontSize: 13),
                         decoration: InputDecoration(
                           hintText: 'Search products...',
                           hintStyle: const TextStyle(
                             fontSize: 12,
                             color: Colors.grey,
                           ),
-
                           filled: true,
                           fillColor: Colors.white,
-
-                          prefixIcon: Image.asset("$iconAssets/search.png" ,scale: 4,color: primaryColor,),
-
+                          prefixIcon: Image.asset(
+                            "$iconAssets/search.png",
+                            scale: 4,
+                            color: primaryColor,
+                          ),
                           suffixIcon: searchText.isNotEmpty
                               ? IconButton(
                             onPressed: () {
                               searchController.clear();
-
                               setState(() {
                                 searchText = '';
                               });
@@ -189,27 +192,19 @@ class _ProductsScreenState extends State<ProductsScreen> {
                             ),
                           )
                               : null,
-
-                          contentPadding:
-                          const EdgeInsets.symmetric(
+                          contentPadding: const EdgeInsets.symmetric(
                             vertical: 10,
                           ),
-
                           border: OutlineInputBorder(
-                            borderRadius:
-                            BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide.none,
                           ),
-
                           enabledBorder: OutlineInputBorder(
-                            borderRadius:
-                            BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide.none,
                           ),
-
                           focusedBorder: OutlineInputBorder(
-                            borderRadius:
-                            BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(10),
                             borderSide: BorderSide.none,
                           ),
                         ),
@@ -219,13 +214,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 ),
               ),
 
-
-              // CATEGORY FILTERS
-
-
               SizedBox(
                 height: 54,
-
                 child: provider.isCategoryLoading
                     ? const Center(
                   child: CircularProgressIndicator(),
@@ -235,39 +225,21 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     horizontal: 16,
                     vertical: 10,
                   ),
-
                   scrollDirection: Axis.horizontal,
-
                   children: [
-
                     _categoryChip('All'),
-
-                    ...provider.categories.map(
-                          (category) {
-                        return _categoryChip(
-                          category.name,
-                        );
-                      },
-                    ),
+                    ...provider.categories.map((category) {
+                      return _categoryChip(category.name);
+                    }),
                   ],
                 ),
               ),
 
-
-              // PRODUCT COUNT
-
-
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  16, 4, 16, 10,
-                ),
-
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                 child: Row(
-                  mainAxisAlignment:
-                  MainAxisAlignment.spaceBetween,
-
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-
                     Text(
                       '${filteredProducts.length} Products',
                       style: const TextStyle(
@@ -276,18 +248,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         color: Colors.black87,
                       ),
                     ),
-
                     if (provider.selectedColors.isNotEmpty ||
                         provider.selectedSizes.isNotEmpty ||
                         provider.selectedPriceRange.start > 0 ||
                         provider.selectedPriceRange.end < 200 ||
                         provider.selectedFilterCategory != 'All')
-
                       GestureDetector(
                         onTap: () {
                           provider.resetFilters();
                         },
-
                         child: const Text(
                           'Clear Filters',
                           style: TextStyle(
@@ -300,10 +269,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   ],
                 ),
               ),
-
-
-              // PRODUCT GRID
-
 
               Expanded(
                 child: _buildProductGrid(
@@ -318,10 +283,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
   }
 
-
-  // CATEGORY CHIP
-
-
   Widget _categoryChip(String category) {
     final isSelected =
         _normalize(selectedCategory) == _normalize(category);
@@ -332,34 +293,24 @@ class _ProductsScreenState extends State<ProductsScreen> {
           selectedCategory = category;
         });
       },
-
       child: Container(
         margin: const EdgeInsets.only(right: 8),
-
         padding: const EdgeInsets.symmetric(
           horizontal: 17,
           vertical: 8,
         ),
-
         decoration: BoxDecoration(
           color: isSelected ? primaryColor : lightColor,
           borderRadius: BorderRadius.circular(25),
         ),
-
         child: Center(
           child: Text(
             category,
-
             style: TextStyle(
-              color: isSelected
-                  ? Colors.white
-                  : Colors.black,
-
+              color: isSelected ? Colors.white : Colors.black,
               fontSize: 11,
-
-              fontWeight: isSelected
-                  ? FontWeight.w600
-                  : FontWeight.normal,
+              fontWeight:
+              isSelected ? FontWeight.w600 : FontWeight.normal,
             ),
           ),
         ),
@@ -367,15 +318,10 @@ class _ProductsScreenState extends State<ProductsScreen> {
     );
   }
 
-
-  // PRODUCT GRID
-
-
   Widget _buildProductGrid(
       HomeProvider provider,
       List products,
       ) {
-
     if (provider.isProductLoading) {
       return const Center(
         child: CircularProgressIndicator(),
@@ -403,15 +349,12 @@ class _ProductsScreenState extends State<ProductsScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-
             Icon(
               Icons.shopping_bag_outlined,
               size: 55,
               color: Colors.grey,
             ),
-
             SizedBox(height: 12),
-
             Text(
               'No products found',
               style: TextStyle(
@@ -420,9 +363,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 color: Colors.grey,
               ),
             ),
-
             SizedBox(height: 5),
-
             Text(
               'Try changing your filters',
               style: TextStyle(
@@ -436,12 +377,8 @@ class _ProductsScreenState extends State<ProductsScreen> {
     }
 
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(
-        16, 0, 16, 20,
-      ),
-
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
       itemCount: products.length,
-
       gridDelegate:
       const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
@@ -449,7 +386,6 @@ class _ProductsScreenState extends State<ProductsScreen> {
         mainAxisSpacing: 12,
         childAspectRatio: 0.72,
       ),
-
       itemBuilder: (context, index) {
         return ProductCard(
           product: products[index],
