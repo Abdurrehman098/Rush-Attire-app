@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'package:rush_attire_ecomerce/core/constants/app_colors.dart';
 import 'package:rush_attire_ecomerce/core/constants/strings.dart';
 import 'package:rush_attire_ecomerce/core/constants/text_style.dart';
@@ -7,8 +8,9 @@ import 'package:rush_attire_ecomerce/providers/auth_provider.dart';
 import 'package:rush_attire_ecomerce/views/auth/forgot_password_screen.dart';
 import 'package:rush_attire_ecomerce/views/auth/signup_screen.dart';
 import 'package:rush_attire_ecomerce/widgets/custom_button.dart';
-import 'package:rush_attire_ecomerce/widgets/custom_text_field.dart';
 import 'package:rush_attire_ecomerce/widgets/google_button.dart';
+
+import '../../widgets/custom_text_field.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -18,26 +20,28 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+
   @override
   Widget build(BuildContext context) {
     return Consumer<MyAuthProvider>(
-      builder: (context , provider ,child) {
+      builder: (context, provider, child) {
         return Scaffold(
           body: Padding(
             padding: const EdgeInsets.only(top: 78, left: 24, right: 24),
             child: Form(
-              key: provider.globalKey,
+              key: _formKey,
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-        
                   children: [
                     Text("Login", style: style24.copyWith(color: primaryColor)),
                     Text(
                       "Please login to your account",
                       style: style12.copyWith(color: secondaryColor),
                     ),
-                    SizedBox(height: 40),
+                    const SizedBox(height: 40),
+
                     Center(
                       child: Image.asset(
                         "$staticAssets/logo.png",
@@ -46,30 +50,49 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: primaryColor,
                       ),
                     ),
-                    SizedBox(height: 60),
+
+                    const SizedBox(height: 60),
+
                     TextFormField(
-                      controller: provider.emailController,
-                        validator: provider.emailValidator,
-                        decoration: authDecoration),
-                    SizedBox(height: 12),
+                      controller: provider.loginEmailController,
+                      validator: provider.emailValidator,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: authDecoration,
+                    ),
+
+                    const SizedBox(height: 12),
+
                     TextFormField(
                       obscureText: !provider.isPasswordVisibility,
                       controller: provider.passwordController,
                       validator: provider.passwordValidator,
                       decoration: authDecoration.copyWith(
                         hintText: "password",
-                        suffixIcon: IconButton(onPressed: (){
-                          provider.togglePasswordVisibility();
-                        }, icon: Icon(provider.isPasswordVisibility ? Icons.visibility : Icons.visibility_off)),
+                        suffixIcon: IconButton(
+                          onPressed: provider.togglePasswordVisibility,
+                          icon: Icon(
+                            provider.isPasswordVisibility
+                                ? Icons.visibility
+                                : Icons.visibility_off,
+                          ),
+                        ),
                       ),
                     ),
-                    SizedBox(height: 8),
+
+                    const SizedBox(height: 8),
+
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         InkWell(
-                          onTap: (){
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => ForgotPasswordScreen(),));
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const ForgotPasswordScreen(),
+                              ),
+                            );
                           },
                           child: Text(
                             "forgot password?",
@@ -78,17 +101,26 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
-                    SizedBox(height: 30),
+
+                    const SizedBox(height: 30),
+
                     CustomButton(
                       text: "Login",
                       isLoading: provider.isLoading,
-                      onPressed:provider.isLoading ? null : () {
-                        if(provider.globalKey.currentState!.validate()){
-                          provider.login(provider.emailController.text.trim(), provider.passwordController.text.trim());
-                        }
-                      },
+                      onPressed: provider.isLoading
+                          ? null
+                          : () async {
+                              if (_formKey.currentState!.validate()) {
+                                await provider.login(
+                                  provider.loginEmailController.text.trim(),
+                                  provider.passwordController.text.trim(),
+                                );
+                              }
+                            },
                     ),
-                    SizedBox(height: 30),
+
+                    const SizedBox(height: 30),
+
                     Center(
                       child: Text(
                         "Or",
@@ -98,13 +130,20 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    SizedBox(height: 30),
+
+                    const SizedBox(height: 30),
+
                     GoogleButton(
-                        isLoading: provider.googleSignInLoading,
-                        onPressed:provider.googleSignInLoading ? null : () {
-                      provider.continueWithGoogle();
-                    }),
-                    SizedBox(height: 20),
+                      isLoading: provider.googleSignInLoading,
+                      onPressed: provider.googleSignInLoading
+                          ? null
+                          : () {
+                              provider.continueWithGoogle();
+                            },
+                    ),
+
+                    const SizedBox(height: 20),
+
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -112,13 +151,13 @@ class _LoginScreenState extends State<LoginScreen> {
                           "Don't have an account?",
                           style: style12.copyWith(color: secondaryColor),
                         ),
-                        SizedBox(width: 5),
+                        const SizedBox(width: 5),
                         InkWell(
                           onTap: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => SignupScreen(),
+                                builder: (context) => const SignupScreen(),
                               ),
                             );
                           },
@@ -135,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
         );
-      }
+      },
     );
   }
 }

@@ -1,4 +1,3 @@
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
@@ -14,43 +13,47 @@ class MyAuthProvider extends ChangeNotifier {
 
   MyAuthProvider(this.repository);
 
-  final TextEditingController nameController =
-  TextEditingController();
+  final TextEditingController nameController = TextEditingController();
 
-  final TextEditingController emailController =
-  TextEditingController();
+  final TextEditingController loginEmailController = TextEditingController();
 
-  final TextEditingController passwordController =
-  TextEditingController();
+  final TextEditingController signupEmailController = TextEditingController();
+
+  final TextEditingController forgotPasswordEmailController =
+      TextEditingController();
+
+  final TextEditingController passwordController = TextEditingController();
 
   final TextEditingController confirmPasswordController =
-  TextEditingController();
+      TextEditingController();
 
+  // Loading States
   bool isLoading = false;
   bool googleSignInLoading = false;
   bool isPasswordVisibility = false;
 
   final globalKey = GlobalKey<FormState>();
 
+  // Password Visibility
   void togglePasswordVisibility() {
     isPasswordVisibility = !isPasswordVisibility;
     notifyListeners();
   }
 
+  // Email Validator
   String? emailValidator(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Enter the email';
     }
 
-    if (!RegExp(
-      r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-    ).hasMatch(value.trim())) {
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim())) {
       return 'Enter a valid email';
     }
 
     return null;
   }
 
+  // Password Validator
   String? passwordValidator(String? value) {
     if (value == null || value.isEmpty) {
       return 'Enter your password';
@@ -63,6 +66,7 @@ class MyAuthProvider extends ChangeNotifier {
     return null;
   }
 
+  // Name Validator
   String? userNameValidate(String? value) {
     if (value == null || value.trim().isEmpty) {
       return 'Enter your user name';
@@ -75,6 +79,14 @@ class MyAuthProvider extends ChangeNotifier {
     return null;
   }
 
+  // Clear Email Fields
+  void clearEmailFields() {
+    loginEmailController.clear();
+    signupEmailController.clear();
+    forgotPasswordEmailController.clear();
+  }
+
+  // Google Login
   Future<void> continueWithGoogle() async {
     if (googleSignInLoading) return;
 
@@ -89,10 +101,8 @@ class MyAuthProvider extends ChangeNotifier {
       if (context != null) {
         Navigator.pushAndRemoveUntil(
           navigatorKey.currentContext!,
-          MaterialPageRoute(
-            builder: (context) => const RootScreen(),
-          ),
-              (value) => false,
+          MaterialPageRoute(builder: (context) => const RootScreen()),
+          (value) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -105,10 +115,8 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> login(
-      String email,
-      String password,
-      ) async {
+  // Login
+  Future<void> login(String email, String password) async {
     if (isLoading) return;
 
     isLoading = true;
@@ -121,11 +129,9 @@ class MyAuthProvider extends ChangeNotifier {
 
       if (context != null) {
         Navigator.pushAndRemoveUntil(
-          navigatorKey.currentContext!,
-          MaterialPageRoute(
-            builder: (context) => const RootScreen(),
-          ),
-              (value) => false,
+            navigatorKey.currentContext!,
+          MaterialPageRoute(builder: (context) => const RootScreen()),
+          (value) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -138,32 +144,23 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> signUp(
-      String name,
-      String email,
-      String password,
-      ) async {
+  // Signup
+  Future<void> signUp(String name, String email, String password) async {
     if (isLoading) return;
 
     isLoading = true;
     notifyListeners();
 
     try {
-      await repository.signUp(
-        name,
-        email,
-        password,
-      );
+      await repository.signUp(name, email, password);
 
       final context = navigatorKey.currentContext;
 
       if (context != null) {
         Navigator.pushAndRemoveUntil(
-          navigatorKey.currentContext!,
-          MaterialPageRoute(
-            builder: (context) => const RootScreen(),
-          ),
-              (value) => false,
+          context,
+          MaterialPageRoute(builder: (context) => const RootScreen()),
+          (value) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -176,6 +173,7 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
+  // Forgot Password
   Future<void> forgetPassword(String email) async {
     if (isLoading) return;
 
@@ -183,12 +181,9 @@ class MyAuthProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await repository.forgetPassword(email);
+      await repository.forgetPassword(email.trim());
 
-      showMsg(
-        'Password reset email sent. Please check your inbox.',
-        false,
-      );
+      showMsg('Password reset email sent. Please check your inbox.', false);
     } on FirebaseAuthException catch (e) {
       showMsg(e.message);
     } catch (e) {
@@ -199,6 +194,7 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
+  // Change Password
   Future<String?> changePassword({
     required String currentPassword,
     required String newPassword,
@@ -245,19 +241,26 @@ class MyAuthProvider extends ChangeNotifier {
     }
   }
 
+  // Logout
   Future<void> logout() async {
     try {
       await repository.logout();
+
+      // Clear Email Fields
+      clearEmailFields();
+
+      // Clear Other Fields
+      nameController.clear();
+      passwordController.clear();
+      confirmPasswordController.clear();
 
       final context = navigatorKey.currentContext;
 
       if (context != null) {
         Navigator.pushAndRemoveUntil(
           navigatorKey.currentContext!,
-          MaterialPageRoute(
-            builder: (context) => const LoginScreen(),
-          ),
-              (value) => false,
+          MaterialPageRoute(builder: (context) => const LoginScreen()),
+          (value) => false,
         );
       }
     } on FirebaseAuthException catch (e) {
@@ -270,9 +273,14 @@ class MyAuthProvider extends ChangeNotifier {
   @override
   void dispose() {
     nameController.dispose();
-    emailController.dispose();
+
+    loginEmailController.dispose();
+    signupEmailController.dispose();
+    forgotPasswordEmailController.dispose();
+
     passwordController.dispose();
     confirmPasswordController.dispose();
+
     super.dispose();
   }
 }
